@@ -24,9 +24,6 @@ export function renderWelcomeOverview() {
     const accuracy = completedAttempts ? Math.round((state.userStats.correct / completedAttempts) * 100) : 0;
     const pendingWrongCount = getWrongAnswerQids(null, { status: 'pending' }).length;
     const totalWrongCount = getWrongAnswerQids().length;
-    const wrongBtnLabel = pendingWrongCount > 0
-        ? `错题本 (${pendingWrongCount})`
-        : `错题本 (已掌握 ${totalWrongCount})`;
     const firstChapter = chapters.find(chapter => state.all_data[chapter].mcq.length) || chapters[0];
     const lastStudy = getLastStudyLocation();
     const hasValidLastStudy = Boolean(
@@ -44,24 +41,22 @@ export function renderWelcomeOverview() {
     const wrongMetricClass = pendingWrongCount > 0 ? 'metric-accent' : '';
 
     welcome.innerHTML = `
-        <section class="welcome-stage" aria-label="练习概览">
-            <div class="stage-copy">
-                <div>
-                    <div class="stage-heading"><span>课程自测与章节题库</span></div>
-                    <h2>机械设计基础</h2>
-                    <p class="stage-description">收录课程各章节单选题与判断题，支持按章节顺序刷题、点击选项即时自测、错题自动归集与限时模拟考试。</p>
-                    <div class="stage-actions">
-                        <button type="button" class="stage-primary" data-action="showQuestions" data-chapter="${escapeAttr(primaryChapter)}" data-type="${escapeAttr(primaryType)}">${escapeHtml(primaryCtaText)} <i data-lucide="arrow-right"></i></button>
-                        <button type="button" class="stage-secondary" data-action="startMockExam"><i data-lucide="timer"></i> 模拟考试</button>
-                        ${totalWrongCount > 0 ? `<button type="button" class="stage-secondary stage-wrong-btn" data-action="showAllWrongAnswers"><i data-lucide="book-open-check"></i> ${escapeHtml(wrongBtnLabel)}</button>` : ''}
-                    </div>
+        <section class="home-masthead" aria-label="练习概览">
+            <div class="masthead-copy">
+                <h1 class="home-title">机械设计基础</h1>
+                <p class="masthead-description">按章节顺序练习单选与判断题，点击选项即刻核对答案并归集错题。</p>
+                <div class="masthead-actions">
+                    <button type="button" class="stage-primary" data-action="showQuestions" data-chapter="${escapeAttr(primaryChapter)}" data-type="${escapeAttr(primaryType)}">${escapeHtml(primaryCtaText)} <i data-lucide="arrow-right"></i></button>
                 </div>
-                <div class="stage-metrics">
-                    <div><strong>${totalQuestions}</strong><span>题库总量</span></div>
-                    <div title="累计答题 ${completedAttempts} 人次"><strong id="home-practiced-metric">${displayPracticed}</strong><span>${practicedLabel}</span></div>
-                    <div><strong class="${accuracyMetricClass}">${accuracy}%</strong><span>练习正确率</span></div>
-                    <div title="历史累计错题 ${totalWrongCount} 道（含已掌握）"><strong class="${wrongMetricClass}">${pendingWrongCount}</strong><span>待复习错题</span></div>
-                </div>
+                <p class="home-summary" aria-label="学习进度摘要">
+                    <span>题库 <strong>${totalQuestions}</strong> 题</span>
+                    <span class="summary-sep" aria-hidden="true">/</span>
+                    <span title="累计答题 ${completedAttempts} 人次">${practicedLabel} <strong id="home-practiced-metric">${displayPracticed}</strong></span>
+                    <span class="summary-sep" aria-hidden="true">/</span>
+                    <span>正确率 <strong class="${accuracyMetricClass}">${accuracy}%</strong></span>
+                    <span class="summary-sep" aria-hidden="true">/</span>
+                    <span title="历史累计错题 ${totalWrongCount} 道（含已掌握）">待复习错题 <strong class="${wrongMetricClass}">${pendingWrongCount}</strong></span>
+                </p>
             </div>
             <div class="mechanism-visual">
                 <canvas id="mechanism-canvas" role="img" aria-label="可拖动的啮合行星齿轮示意图"></canvas>
@@ -69,7 +64,7 @@ export function renderWelcomeOverview() {
         </section>
         <section class="chapter-index" aria-labelledby="chapter-index-title">
             <div class="chapter-index-heading">
-                <div><span class="section-kicker">课程章节</span><h2 id="chapter-index-title">按章节练习</h2></div>
+                <h2 id="chapter-index-title">按章节练习</h2>
                 <span class="chapter-total">共 ${chapters.length} 章 · ${totalQuestions} 题</span>
             </div>
             <div class="chapter-grid">
@@ -83,11 +78,11 @@ export function renderWelcomeOverview() {
                         <button type="button" class="chapter-main" data-action="showQuestions" data-chapter="${escapeAttr(chapter)}" data-type="mcq" aria-label="${escapeAttr(chapter)}选择题">
                             <span class="chapter-number">${String(index + 1).padStart(2, '0')}</span>
                             <span class="chapter-name">${escapeHtml(label)}</span>
-                            ${isLastStudied ? '<span class="chapter-last-pill">上次</span>' : ''}
-                            ${chapterWrong > 0 ? `<span class="chapter-wrong-pill">错题 ${chapterWrong}</span>` : ''}
+                            ${isLastStudied ? '<span class="chapter-status-text">上次</span>' : ''}
+                            ${chapterWrong > 0 ? `<span class="chapter-wrong-text">错题 ${chapterWrong}</span>` : ''}
                             <span class="chapter-count">${count} 题</span>
                         </button>
-                        <div class="chapter-row-actions">
+                        <div class="chapter-type-group" role="group" aria-label="${escapeAttr(chapter)}题型切换">
                             <button type="button" data-action="showQuestions" data-chapter="${escapeAttr(chapter)}" data-type="mcq" title="${escapeAttr(chapter)}选择题 (${group.mcq.length}题)" aria-label="${escapeAttr(chapter)}选择题">单选</button>
                             <button type="button" data-action="showQuestions" data-chapter="${escapeAttr(chapter)}" data-type="tf" title="${escapeAttr(chapter)}判断题 (${group.tf.length}题)" aria-label="${escapeAttr(chapter)}判断题">判断</button>
                         </div>

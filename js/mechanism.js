@@ -146,11 +146,12 @@ export function initMechanismCanvas() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = reducedMotionQuery.matches;
     let width = 0;
     let height = 0;
     let phase = 0;
-    let velocity = reducedMotion ? 0 : 0.01;
+    let velocity = reducedMotion ? 0 : 0.022;
     let targetVelocity = velocity;
     let frame = 0;
     let lastX = null;
@@ -182,23 +183,23 @@ export function initMechanismCanvas() {
             };
         }
         return {
-            bg: '#f4f3ef',
-            grid: 'rgba(37, 84, 122, 0.055)',
-            centerline: 'rgba(37, 84, 122, 0.18)',
+            bg: '#eaedf1',
+            grid: 'rgba(31, 78, 121, 0.055)',
+            centerline: 'rgba(31, 78, 121, 0.18)',
             gearFill: '#ffffff',
-            gearStroke: '#25547a',
-            sunFill: '#f9fbfd',
-            sunStroke: '#1e4668',
+            gearStroke: '#1f4e79',
+            sunFill: '#f7f9fb',
+            sunStroke: '#163a5c',
             webFill: '#eef2f5',
             hubFill: '#ffffff',
-            ringFill: 'rgba(232, 237, 242, 0.85)',
-            mutedStroke: 'rgba(37, 84, 122, 0.32)',
-            pitchCircle: 'rgba(194, 89, 52, 0.42)',
-            carrierStroke: 'rgba(37, 84, 122, 0.42)',
+            ringFill: 'rgba(226, 232, 238, 0.88)',
+            mutedStroke: 'rgba(31, 78, 121, 0.32)',
+            pitchCircle: 'rgba(179, 67, 30, 0.42)',
+            carrierStroke: 'rgba(31, 78, 121, 0.42)',
             shaftFill: '#334155',
-            accent: '#c25934',
-            labelPrimary: '#475569',
-            labelSecondary: '#64748b'
+            accent: '#b3431e',
+            labelPrimary: '#4b5866',
+            labelSecondary: '#596775'
         };
     }
 
@@ -231,8 +232,9 @@ export function initMechanismCanvas() {
             ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
         }
 
-        const scale = Math.min(width / 400, height / 310, 1.1);
-        const center = { x: width * 0.5, y: height * 0.5 };
+        const usableHeight = Math.max(80, height - 56);
+        const scale = Math.min(width / 400, usableHeight / 250, 1.05);
+        const center = { x: width * 0.5, y: height * 0.5 + 3 };
 
         // 工程基准中心线 (细点划线)
         ctx.save();
@@ -300,16 +302,16 @@ export function initMechanismCanvas() {
 
         // 图注说明 (简洁工程图注)
         ctx.save();
-        ctx.font = '500 11px "JetBrains Mono", "Noto Sans SC", monospace';
+        ctx.font = '500 12px "IBM Plex Sans", "Noto Sans SC", sans-serif';
         ctx.fillStyle = palette.labelPrimary;
-        ctx.fillText(`2K-H 周转轮系   z₁=${sunTeeth}  z₂=${planetTeeth}  z₃=${ringTeeth}`, 16, 22);
+        ctx.fillText(`2K-H 周转轮系   z₁=${sunTeeth}  z₂=${planetTeeth}  z₃=${ringTeeth}`, 14, 20);
 
-        ctx.font = '400 11px "JetBrains Mono", "Noto Sans SC", monospace';
+        ctx.font = '400 12px "IBM Plex Sans", "Noto Sans SC", sans-serif';
         ctx.fillStyle = palette.labelSecondary;
-        ctx.fillText(`i₁H = ${(1 + ringTeeth / sunTeeth).toFixed(2)}`, 16, height - 14);
+        ctx.fillText(`i₁H = ${(1 + ringTeeth / sunTeeth).toFixed(2)}`, 14, height - 12);
 
         ctx.textAlign = 'right';
-        ctx.fillText('可拖拽拨动齿轮', width - 16, height - 14);
+        ctx.fillText('可拖拽拨动齿轮', width - 14, height - 12);
         ctx.restore();
     }
 
@@ -320,15 +322,10 @@ export function initMechanismCanvas() {
         }
 
         if (!active) {
-            velocity += (targetVelocity - velocity) * 0.04;
+            velocity += (targetVelocity - velocity) * 0.08;
             phase += velocity;
-            if (Math.abs(targetVelocity) > 0.004) {
-                targetVelocity *= 0.992;
-                if (Math.abs(targetVelocity) < 0.009 && !reducedMotion) {
-                    targetVelocity = 0.009;
-                }
-            }
-            if (reducedMotion && Math.abs(velocity) < 1e-4 && Math.abs(targetVelocity) < 1e-4) {
+            targetVelocity *= 0.96;
+            if (Math.abs(velocity) < 1e-4 && Math.abs(targetVelocity) < 1e-4) {
                 velocity = 0;
                 targetVelocity = 0;
                 draw();
@@ -342,7 +339,7 @@ export function initMechanismCanvas() {
     }
 
     function start() {
-        if (reducedMotion && !active && Math.abs(velocity) < 1e-4) {
+        if (!active && Math.abs(velocity) < 1e-4 && Math.abs(targetVelocity) < 1e-4) {
             draw();
             return;
         }
@@ -381,6 +378,19 @@ export function initMechanismCanvas() {
         start();
     }
 
+    const handleReducedMotionChange = (event) => {
+        reducedMotion = event.matches;
+        if (reducedMotion) {
+            velocity = 0;
+            targetVelocity = 0;
+            if (frame) {
+                cancelAnimationFrame(frame);
+                frame = 0;
+            }
+            draw();
+        }
+    };
+
     const handleVisibilityChange = () => {
         if (document.hidden && frame) {
             cancelAnimationFrame(frame);
@@ -405,6 +415,7 @@ export function initMechanismCanvas() {
     intersectionObserver.observe(canvas);
     themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    reducedMotionQuery.addEventListener?.('change', handleReducedMotionChange);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     canvas.addEventListener('pointerdown', pointerDown);
     canvas.addEventListener('pointermove', pointerMove);
@@ -418,6 +429,7 @@ export function initMechanismCanvas() {
         resizeObserver.disconnect();
         intersectionObserver.disconnect();
         themeObserver.disconnect();
+        reducedMotionQuery.removeEventListener?.('change', handleReducedMotionChange);
         document.removeEventListener('visibilitychange', handleVisibilityChange);
         canvas.removeEventListener('pointerdown', pointerDown);
         canvas.removeEventListener('pointermove', pointerMove);

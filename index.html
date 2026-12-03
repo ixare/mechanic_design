@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async crossorigin="anonymous" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js" defer crossorigin="anonymous" integrity="sha384-cwS6YdhLI7XS60eoDiC+egV0qHp8zI+Cms46R0nbn8JrmoAzV9uFL60etMZhAnSu"></script>
@@ -111,14 +111,14 @@
             </div>
 
             <div id="global-controls">
-                 <button id="test-all-wrong-btn" type="button" style="display:none;"><i data-lucide="flask-conical"></i> 所有错题随机测试</button>
-                 <button id="test-chapter-wrong-btn" type="button">本章错题随机测试</button>
-                 <button id="toggle-pending-wrong-btn" type="button" style="display:none;" aria-pressed="false">只看未掌握</button>
-                 <button id="toggle-favorites-btn" type="button">只显示收藏</button>
-                 <button id="toggle-all-answers-btn" type="button">显示全部答案</button>
-                 <button id="toggle-practice-track-btn" type="button" style="display:none;" aria-pressed="true">练习记录进度：开</button>
-                 <button id="clear-chapter-wrong-answers-btn" type="button">清空本章错题</button>
-                 <button id="clear-all-wrong-answers-btn" type="button" style="display:none;"><i data-lucide="trash-2"></i> 清空所有错题</button>
+                 <button id="toggle-pending-wrong-btn" class="control-toggle" type="button" style="display:none;" aria-pressed="false">只看未掌握</button>
+                 <button id="toggle-favorites-btn" class="control-toggle" type="button">只显示收藏</button>
+                 <button id="toggle-all-answers-btn" class="control-toggle" type="button">显示全部答案</button>
+                 <button id="toggle-practice-track-btn" class="control-toggle" type="button" style="display:none;" aria-pressed="true">练习记录进度：开</button>
+                 <button id="test-all-wrong-btn" class="control-action" type="button" style="display:none;"><i data-lucide="flask-conical"></i> 所有错题随机测试</button>
+                 <button id="test-chapter-wrong-btn" class="control-action" type="button">本章错题随机测试</button>
+                 <button id="clear-chapter-wrong-answers-btn" class="control-action control-action--danger" type="button">清空本章错题</button>
+                 <button id="clear-all-wrong-answers-btn" class="control-action control-action--danger" type="button" style="display:none;"><i data-lucide="trash-2"></i> 清空所有错题</button>
             </div>
         </header>
         <h1 id="main-title">机械设计基础</h1>
